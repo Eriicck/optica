@@ -1,52 +1,134 @@
 ---
 import { Image } from 'astro:assets';
 import { negocio } from '../data/negocio.js';
-import foto from '../assets/fotos/nosotros.jpg';
+import { fotoNosotros } from '../lib/portada.js';
 
 const puntos = [
   { titulo: 'Asesoramiento personalizado', texto: 'Te ayudamos a elegir el armazón que mejor va con tu cara y tu estilo.' },
   { titulo: 'Para cada momento', texto: 'Modelos de sol, de receta, de moda y deportivos en un solo lugar.' },
   { titulo: 'Atención directa', texto: 'Consultas y pedidos por WhatsApp, con respuesta de una persona real.' },
 ];
+const anchos = [480, 720, 960, 1200].filter((a) => a <= fotoNosotros.width);
 ---
-<section id="nosotros" class="seccion seccion--suave" aria-labelledby="nosotros-titulo">
+<section id="nosotros" class="nosotros-seccion" aria-labelledby="nosotros-titulo">
   <div class="contenedor nosotros">
-    <div class="nosotros__foto" data-reveal>
-      <Image src={foto} alt="Anteojos de marco carey apoyados sobre un libro" widths={[480, 720, 960]} sizes="(min-width: 48rem) 34rem, 92vw" />
-    </div>
-    <div data-reveal>
+    <figure class="nosotros__foto" data-reveal>
+      <Image
+        src={fotoNosotros}
+        alt="Manos de un óptico ajustando unos anteojos con un destornillador de precisión sobre su mesa de trabajo"
+        widths={anchos.length ? anchos : [fotoNosotros.width]}
+        sizes="(min-width: 60rem) 34rem, 100vw"
+        loading="lazy"
+      />
+    </figure>
+
+    <div class="nosotros__texto" data-reveal>
       <span class="etiqueta">Nosotros</span>
       <h2 id="nosotros-titulo">Una óptica de barrio con mirada moderna</h2>
-      <p class="nosotros__texto">
-        En {negocio.nombre} combinamos el oficio de la óptica tradicional con diseño actual. Elegimos cada modelo por cómo
-        se ve y por cómo se siente puesto, para que encuentres anteojos que uses todos los días.
+      <p class="nosotros__bajada">
+        En {negocio.nombre} combinamos el oficio de la óptica tradicional con diseño actual. Elegimos cada modelo por
+        cómo se ve y por cómo se siente puesto, para que encuentres anteojos que uses todos los días.
       </p>
-      <ul class="nosotros__puntos">
-        {puntos.map((p) => (
-          <li><strong>{p.titulo}</strong><span>{p.texto}</span></li>
+      <ol class="nosotros__puntos">
+        {puntos.map((p, i) => (
+          <li>
+            <span class="nosotros__numero" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{p.titulo}</h3>
+              <p>{p.texto}</p>
+            </div>
+          </li>
         ))}
-      </ul>
+      </ol>
     </div>
   </div>
 </section>
 
 <style>
+  /*
+    Escala: espacios en rem con clamp() que dependen del ancho (vw) y del alto visible (svh),
+    para que en una notebook la sección entre en una pantalla y en el celu no quede apretada.
+  */
+  .nosotros-seccion {
+    padding-block: clamp(3rem, min(8vw, 10svh), 6rem);
+    background: var(--fondo-suave);
+  }
+
   .nosotros {
     display: grid;
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: center;
+    gap: clamp(1.75rem, 4vw, 3rem);
   }
-  @media (min-width: 48rem) {
-    .nosotros { grid-template-columns: 1fr 1fr; }
-  }
+
+  /* ── Foto ── */
+  .nosotros__foto { margin: 0; overflow: hidden; background: #e4e4e7; }
   .nosotros__foto :global(img) {
+    display: block;
     width: 100%;
+    height: 100%;
     aspect-ratio: 4 / 3;
+    max-height: 55svh;
     object-fit: cover;
-    border-radius: var(--radio);
+    filter: grayscale(1);
   }
-  .nosotros__texto { margin-top: 1rem; color: var(--texto-suave); font-size: 1.0625rem; }
-  .nosotros__puntos { list-style: none; padding: 0; margin: 1.75rem 0 0; display: grid; gap: 1.25rem; }
-  .nosotros__puntos li { display: grid; gap: 0.25rem; padding-left: 1rem; border-left: 3px solid var(--negro); }
-  .nosotros__puntos span { color: var(--texto-suave); }
+
+  /* ── Texto ── */
+  .nosotros__texto { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .nosotros__texto h2 {
+    font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem);
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+  .nosotros__bajada {
+    margin-top: clamp(0.75rem, 2svh, 1.25rem);
+    max-width: 36rem;
+    color: var(--texto-suave);
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem);
+  }
+
+  .nosotros__puntos {
+    list-style: none;
+    margin: clamp(1.5rem, 4svh, 2.25rem) 0 0;
+    padding: 0;
+    border-top: 1px solid #d4d4d8;
+  }
+  .nosotros__puntos li {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: 0.75rem;
+    padding-block: clamp(0.875rem, 2.2svh, 1.25rem);
+    border-bottom: 1px solid #d4d4d8;
+  }
+  .nosotros__numero {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    line-height: 1.6rem;
+    color: var(--texto-suave);
+  }
+  .nosotros__puntos h3 {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    line-height: 1.6rem;
+    text-transform: uppercase;
+  }
+  .nosotros__puntos p { margin-top: 0.125rem; color: var(--texto-suave); font-size: 0.9375rem; }
+
+  /* ── PC: dos columnas, foto vertical tan alta como el texto ── */
+  @media (min-width: 60rem) {
+    .nosotros {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
+      align-items: stretch;
+    }
+    /* La foto toma el alto del texto (no al revés): así la sección entra en una pantalla */
+    .nosotros__foto { position: relative; min-height: 26rem; }
+    .nosotros__foto :global(img) {
+      position: absolute;
+      inset: 0;
+      aspect-ratio: auto;
+      max-height: none;
+      object-position: 50% 40%;
+    }
+  }
 </style>

@@ -1,18 +1,41 @@
 ---
-import { Picture } from 'astro:assets';
-import portada from '../assets/fotos/portada.jpg';
+import { getImage } from 'astro:assets';
+import { portadaPC, portadaCelu } from '../lib/portada.js';
+
+// Pantallas "paradas" (celu y tablet verticales) usan la foto vertical si existe.
+const MEDIA_VERTICAL = '(max-aspect-ratio: 4/5)';
+
+// Arma las versiones avif y webp de una foto, solo en tamaños que la foto original soporta.
+async function fuentes(imagen, anchos) {
+  const validos = anchos.filter((a) => a <= imagen.width);
+  if (!validos.includes(imagen.width) && imagen.width < Math.max(...anchos)) validos.push(imagen.width);
+  return Promise.all(
+    ['avif', 'webp'].map(async (format) => {
+      const img = await getImage({ src: imagen, widths: validos, format, quality: 78 });
+      return { type: `image/${format}`, srcset: img.srcSet.attribute };
+    }),
+  );
+}
+
+const fuentesPC = await fuentes(portadaPC, [640, 960, 1280, 1600, 1920, 2560]);
+const fuentesCelu = portadaCelu ? await fuentes(portadaCelu, [480, 720, 1080, 1440]) : [];
+const respaldo = await getImage({ src: portadaPC, width: Math.min(1600, portadaPC.width), format: 'jpg', quality: 80 });
 ---
-<section class="hero" aria-labelledby="hero-titulo">
-  <Picture
-    src={portada}
-    alt="Modelo con anteojos de sol de la nueva colección"
-    formats={['avif', 'webp']}
-    widths={[480, 768, 1080, 1440, 1920, 2560]}
-    sizes="100vw"
-    loading="eager"
-    fetchpriority="high"
-    class="hero__foto"
-  />
+<section class="hero" aria-labelledby="hero-titulo" data-foto-celu={portadaCelu ? 'propia' : 'recorte'}>
+  <picture>
+    {fuentesCelu.map((f) => <source media={MEDIA_VERTICAL} type={f.type} srcset={f.srcset} sizes="100vw" />)}
+    {fuentesPC.map((f) => <source type={f.type} srcset={f.srcset} sizes="100vw" />)}
+    <img
+      class="hero__foto"
+      src={respaldo.src}
+      width={portadaPC.width}
+      height={portadaPC.height}
+      alt="Un hombre y una mujer con anteojos de sol caminando por la ciudad a contraluz"
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+    />
+  </picture>
   <div class="hero__velo" aria-hidden="true"></div>
 
   <div class="hero__contenido">
@@ -61,8 +84,12 @@ import portada from '../assets/fotos/portada.jpg';
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 60% 30%;
+    object-position: 50% 45%;
     filter: grayscale(1);
+  }
+  /* Celu/tablet parados: con foto vertical propia se centra; si no, recorte central de la horizontal (calle y sol) */
+  @media (max-aspect-ratio: 4/5) {
+    .hero :global(.hero__foto) { object-position: 50% 45%; }
   }
   .hero__velo {
     position: absolute;
