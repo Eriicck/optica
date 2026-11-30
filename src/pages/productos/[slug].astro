@@ -1,0 +1,89 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import SelectorProducto from '../../components/producto/SelectorProducto.jsx';
+import TarjetaProducto from '../../components/catalogo/TarjetaProducto.jsx';
+import { getProductos } from '../../lib/productos.js';
+import { fotoProducto, miniatura } from '../../lib/fotos.js';
+import { precio } from '../../lib/formato.js';
+import { negocio } from '../../data/negocio.js';
+import '../../styles/catalogo.css';
+import '../../styles/producto.css';
+import '../../styles/aviso-agregado.css';
+
+export async function getStaticPaths() {
+  const productos = await getProductos();
+  return productos.map((p) => ({ params: { slug: p.slug }, props: { producto: p, todos: productos } }));
+}
+
+const { producto: p, todos } = Astro.props;
+
+const paraCarrito = { id: p.id, slug: p.slug, nombre: p.nombre, precio: p.precio, foto: await miniatura(p.imagen) };
+
+const relacionados = await Promise.all(
+  [...todos.filter((x) => x.id !== p.id && x.categoria === p.categoria), ...todos.filter((x) => x.categoria !== p.categoria)]
+    .slice(0, 3)
+    .map(async (x) => ({ ...x, foto: await fotoProducto(x.imagen) })),
+);
+
+const datosGoogle = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.nombre,
+  description: p.descripcion,
+  category: p.categoria,
+  image: typeof p.imagen === 'string' ? p.imagen : new URL(p.imagen.src, Astro.site).href,
+  brand: { '@type': 'Brand', name: negocio.nombre },
+  offers: {
+    '@type': 'Offer',
+    price: p.precio,
+    priceCurrency: negocio.moneda,
+    availability: 'https://schema.org/InStock',
+    url: new URL(Astro.url.pathname, Astro.site).href,
+  },
+};
+---
+<Base
+  titulo={`${p.nombre} · Anteojos ${p.categoria.toLowerCase()}`}
+  descripcion={`${p.nombre}: ${p.descripcion} ${precio(p.precio)}. Pedilo por WhatsApp.`}
+  imagen={typeof p.imagen === 'string' ? undefined : p.imagen}
+  tipo="product"
+  mensajeWhatsApp={`Hola! Quería consultar por el modelo ${p.nombre}.`}
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(datosGoogle)} />
+
+  <div class="contenedor producto">
+    <nav class="migas" aria-label="Estás en">
+      <a href="/">Inicio</a><span aria-hidden="true">/</span>
+      <a href="/#catalogo">Catálogo</a><span aria-hidden="true">/</span>
+      <span aria-current="page">{p.nombre}</span>
+    </nav>
+
+    <div class="producto__grilla">
+      <div class="producto__foto">
+        {typeof p.imagen === 'string' ? (
+          <img src={p.imagen} alt={p.alt} width="1200" height="1200" />
+        ) : (
+          <Picture src={p.imagen} alt={p.alt} formats={['avif', 'webp']} widths={[480, 720, 960, 1200]} sizes="(min-width: 56rem) 40rem, 100vw" loading="eager" fetchpriority="high" />
+        )}
+      </div>
+
+      <div class="producto__info">
+        <p class="etiqueta">{p.categoria}</p>
+        <h1 class="producto__nombre">{p.nombre}</h1>
+        <p class="producto__precio">{precio(p.precio)}</p>
+        <SelectorProducto client:load producto={paraCarrito} colores={p.colores} lentes={p.lentes ?? []} />
+        <p class="producto__descripcion">{p.descripcion}</p>
+      </div>
+    </div>
+
+    {relacionados.length > 0 && (
+      <section class="relacionados" aria-labelledby="relacionados-titulo">
+        <h2 id="relacionados-titulo" class="relacionados__titulo">También te puede gustar</h2>
+        <ul class="grilla-productos">
+          {relacionados.map((x) => <li><TarjetaProducto producto={x} /></li>)}
+        </ul>
+      </section>
+    )}
+  </div>
+</Base>

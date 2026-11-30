@@ -1,0 +1,111 @@
+/* ───────── Página de producto ───────── */
+.producto { padding-block: 0.5rem var(--seccion); }
+
+.migas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.migas a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+.migas a:hover { color: var(--negro); text-decoration: underline; }
+.migas [aria-current] { color: var(--negro); }
+
+.producto__grilla { display: grid; gap: clamp(1.25rem, 4vw, 4rem); min-width: 0; }
+.producto__info { min-width: 0; }
+@media (min-width: 56rem) {
+  .producto__grilla { grid-template-columns: 1.15fr 1fr; align-items: start; }
+  .producto__info { position: sticky; top: calc(var(--alto-header) + 1.5rem); }
+}
+
+.producto__foto { background: var(--fondo-suave); }
+.producto__foto img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+@media (min-width: 56rem) {
+  .producto__foto img { aspect-ratio: 1; max-height: calc(100svh - var(--alto-header) - 5rem); }
+}
+
+.producto__info .etiqueta { margin-bottom: 0.375rem; }
+.producto__nombre { font-size: clamp(1.5rem, 1.25rem + 1.2vw, 2.25rem); overflow-wrap: anywhere; }
+.producto__precio { margin-top: 0.5rem; font-size: 1.375rem; font-weight: 700; }
+.producto__descripcion { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--borde); color: var(--texto-suave); max-width: 34rem; }
+
+/* ───────── Selector de color / lente / cantidad ───────── */
+.selector { display: grid; gap: 1.125rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--borde); }
+.selector__compra { display: flex; align-items: flex-end; gap: 0.75rem; }
+.selector__compra .cantidad { flex-shrink: 0; }
+
+.opciones { border: 0; margin: 0; padding: 0; min-width: 0; }
+.opciones__titulo {
+  display: block;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.opciones__titulo span { font-weight: 500; letter-spacing: 0.05em; color: var(--texto-suave); }
+.opciones__lista { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.opcion { position: relative; }
+.opcion input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.opcion span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--borde);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transicion), background var(--transicion), color var(--transicion);
+}
+.opcion:hover span { border-color: var(--negro); }
+.opcion input:checked + span { background: var(--negro); border-color: var(--negro); color: var(--blanco); }
+.opcion input:focus-visible + span { outline: 3px solid var(--negro); outline-offset: 2px; }
+
+.cantidad__control { display: inline-flex; align-items: center; border: 1px solid var(--borde); }
+.cantidad__control button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.cantidad__control button:hover:not(:disabled) { background: var(--fondo-suave); }
+.cantidad__control button:disabled { color: #a1a1aa; cursor: not-allowed; }
+.cantidad__control output { min-width: 2.5rem; text-align: center; font-weight: 700; }
+
+.selector__agregar { flex: 1; min-width: 0; min-height: 2.875rem; }
+
+
+
+/* ───────── Relacionados ───────── */
+.relacionados { margin-top: var(--seccion); }
+.relacionados__titulo { font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.75rem); margin-bottom: 1.5rem; }
+
+.selector__agregar { white-space: nowrap; }
+
+/* Celu: foto más baja y la fila "cantidad + agregar" fija abajo mientras se ve el producto */
+@media (max-width: 55.99rem) {
+  .producto__foto img { aspect-ratio: 16 / 10; }
+  .selector__compra {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-inline: calc(var(--margen) * -1);
+    padding: 0.75rem var(--margen) max(0.75rem, env(safe-area-inset-bottom));
+    background: var(--fondo);
+    box-shadow: 0 -0.5rem 1rem rgb(0 0 0 / 0.06);
+  }
+  .selector__compra .opciones__titulo { display: none; }
+  .selector__agregar { letter-spacing: 0.08em; padding-inline: 1rem; }
+  body:has(.selector__compra) .wa-flotante { bottom: 5.5rem; }
+}

@@ -1,0 +1,42 @@
+---
+import { fotoProducto } from '../../lib/fotos.js';
+import { getProductos, getCategorias } from '../../lib/productos.js';
+import CatalogoIsla from './CatalogoIsla.jsx';
+import '../../styles/catalogo.css';
+
+// Prepara las fotos (tamaños justos, webp) y le pasa todo listo a la parte interactiva.
+let productos = [];
+let categorias = [];
+let error = false;
+try {
+  const crudos = await getProductos();
+  categorias = await getCategorias();
+  productos = await Promise.all(
+    crudos.map(async (p) => {
+      return {
+        id: p.id,
+        slug: p.slug,
+        nombre: p.nombre,
+        categoria: p.categoria,
+        precio: p.precio,
+        alt: p.alt,
+        colores: p.colores,
+        foto: await fotoProducto(p.imagen),
+      };
+    }),
+  );
+} catch (e) {
+  console.error(e);
+  error = true;
+}
+---
+<section id="catalogo" class="seccion" aria-labelledby="catalogo-titulo">
+  <div class="contenedor">
+    <div class="encabezado-seccion" data-reveal>
+      <span class="etiqueta">Catálogo</span>
+      <h2 id="catalogo-titulo">Elegí tus anteojos</h2>
+      <p>Precios finales y a la vista. Tocá un modelo para ver colores y detalles.</p>
+    </div>
+    <CatalogoIsla client:visible productos={productos} categorias={categorias} error={error} />
+  </div>
+</section>

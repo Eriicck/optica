@@ -1,0 +1,93 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import '../styles/formularios.css';
+import { getImage } from 'astro:assets';
+import { negocio } from '../data/negocio.js';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFlotante from '../components/WhatsAppFlotante.astro';
+import BotonCarrito from '../components/BotonCarrito.jsx';
+import portada from '../assets/fotos/portada.jpg';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  imagen?: ImageMetadata;
+  tipo?: 'website' | 'product';
+  mensajeWhatsApp?: string;
+  noIndexar?: boolean;
+}
+
+const {
+  titulo,
+  descripcion = negocio.descripcion,
+  imagen = portada,
+  tipo = 'website',
+  mensajeWhatsApp,
+  noIndexar = false,
+} = Astro.props;
+
+const tituloCompleto = titulo ? `${titulo} | ${negocio.nombre}` : `${negocio.nombre} | ${negocio.eslogan}`;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const og = await getImage({ src: imagen, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+const ogUrl = new URL(og.src, Astro.site);
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    {noIndexar && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#0a0a0a" />
+
+    <meta property="og:type" content={tipo} />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content={negocio.nombre} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${negocio.nombre}, ${negocio.eslogan}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <Header><BotonCarrito slot="carrito" client:idle /></Header>
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer />
+    <WhatsAppFlotante mensaje={mensajeWhatsApp} />
+
+    <script>
+      // Animación suave de entrada al hacer scroll
+      const elementos = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const observador = new IntersectionObserver((entradas) => {
+          for (const e of entradas) {
+            if (e.isIntersecting) {
+              e.target.classList.add('visible');
+              observador.unobserve(e.target);
+            }
+          }
+        }, { rootMargin: '0px 0px -10% 0px' });
+        elementos.forEach((el) => observador.observe(el));
+      } else {
+        elementos.forEach((el) => el.classList.add('visible'));
+      }
+    </script>
+  </body>
+</html>

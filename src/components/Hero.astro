@@ -1,0 +1,157 @@
+---
+import { Picture } from 'astro:assets';
+import portada from '../assets/fotos/portada.jpg';
+---
+<section class="hero" aria-labelledby="hero-titulo">
+  <Picture
+    src={portada}
+    alt="Modelo con anteojos de sol de la nueva colección"
+    formats={['avif', 'webp']}
+    widths={[480, 768, 1080, 1440, 1920, 2560]}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+    class="hero__foto"
+  />
+  <div class="hero__velo" aria-hidden="true"></div>
+
+  <div class="hero__contenido">
+    <p class="hero__etiqueta">Nueva colección 2026</p>
+    <h1 id="hero-titulo" class="hero__h1">
+      <span class="hero__titulo">Visión<br />rebelde</span>
+      <span class="hero__rubro">Anteojos de sol, receta y moda</span>
+    </h1>
+    <p class="hero__bajada">Diseño y materiales premium. No seguimos tendencias, las definimos.</p>
+    <a href="#catalogo" class="hero__boton">Ver colección</a>
+  </div>
+</section>
+
+<style>
+  /*
+    Escala de la portada.
+    Cada medida depende del ANCHO (vw) y del ALTO visible (svh) de la pantalla,
+    y toma el menor de los dos: así entra completa en celu parado, celu acostado,
+    notebooks con barras del navegador y monitores grandes.
+    svh = alto de pantalla SIN contar la barra del navegador del celu (no salta al hacer scroll).
+  */
+  .hero {
+    --alto: calc(100vh - var(--alto-header)); /* navegadores viejos */
+    --alto: calc(100svh - var(--alto-header));
+    --aire: clamp(0.75rem, 3.5svh, 2rem);
+
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-height: var(--alto);
+    padding-block: clamp(1.5rem, 6svh, 4.5rem);
+    padding-inline: max(var(--margen), env(safe-area-inset-left), env(safe-area-inset-right));
+    color: var(--blanco);
+    background: var(--negro);
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero > :global(picture),
+  .hero :global(.hero__foto),
+  .hero :global(.hero__foto img) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 30%;
+    filter: grayscale(1);
+  }
+  .hero__velo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 50%, rgb(0 0 0 / 0.25), transparent 75%),
+      rgb(0 0 0 / 0.45);
+  }
+
+  .hero__contenido {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    max-width: 56rem;
+  }
+
+  .hero__etiqueta {
+    margin-bottom: var(--aire);
+    padding: 0.375rem 0.875rem;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    font-size: clamp(0.6875rem, 0.65rem + 0.2vw, 0.8125rem);
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  .hero__h1 { display: grid; gap: clamp(0.625rem, 2svh, 1.25rem); margin: 0; }
+
+  .hero__titulo {
+    /* El menor entre 15% del ancho y 14% del alto, entre 2.75rem (44 px) y 7.5rem (120 px) */
+    font-size: clamp(2.75rem, min(15vw, 14svh), 7.5rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+
+  .hero__rubro {
+    font-size: clamp(0.6875rem, 0.6rem + 0.35vw, 1rem);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  .hero__bajada {
+    max-width: 28rem;
+    margin-top: var(--aire);
+    font-size: clamp(0.9375rem, 0.9rem + 0.25vw, 1.125rem);
+    line-height: 1.5;
+    color: rgb(255 255 255 / 0.85);
+    text-wrap: balance;
+  }
+
+  .hero__boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    min-width: min(14rem, 100%);
+    margin-top: calc(var(--aire) * 1.25);
+    padding: 0.875rem 2.25rem;
+    background: var(--blanco);
+    color: var(--negro);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background var(--transicion), color var(--transicion), box-shadow var(--transicion);
+  }
+  .hero__boton:hover { background: transparent; color: var(--blanco); box-shadow: inset 0 0 0 1px var(--blanco); }
+  .hero :focus-visible { outline-color: var(--blanco); }
+
+  /* Celu parado: el rubro en una sola línea más compacta */
+  @media (max-width: 26rem) {
+    .hero__rubro { letter-spacing: 0.16em; }
+    .hero__etiqueta { letter-spacing: 0.22em; }
+  }
+
+  /* Pantallas bajitas (celu acostado): se oculta la frase para que todo entre */
+  @media (max-height: 30rem) and (orientation: landscape) {
+    .hero__bajada { display: none; }
+    .hero__boton { min-height: 2.75rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__contenido { animation: hero-entrar 0.6s ease both; }
+    @keyframes hero-entrar { from { opacity: 0; transform: translateY(1rem); } }
+  }
+</style>

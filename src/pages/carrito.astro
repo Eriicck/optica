@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import CheckoutIsla from '../components/checkout/CheckoutIsla.jsx';
+import '../styles/producto.css';
+import '../styles/checkout.css';
+---
+<Base titulo="Tu pedido" descripcion="Revisá tu pedido y envialo por WhatsApp." noIndexar>
+  <div class="contenedor checkout">
+    <h1 class="checkout__titulo">Tu pedido</h1>
+    <CheckoutIsla client:load />
+  </div>
+</Base>

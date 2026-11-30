@@ -1,0 +1,133 @@
+/* ───────── Checkout ───────── */
+.checkout { padding-block: clamp(1.5rem, 4vw, 3rem) var(--seccion); }
+.checkout__titulo { font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem); margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+
+.checkout__grilla { display: grid; gap: 2rem; align-items: start; }
+@media (min-width: 56rem) {
+  .checkout__grilla { grid-template-columns: minmax(0, 1fr) 22rem; gap: 3rem; }
+}
+.checkout__principal { display: grid; gap: 2.5rem; min-width: 0; }
+
+.bloque { display: grid; gap: 1.25rem; }
+.bloque + .bloque { margin-top: 2.5rem; }
+.bloque__titulo {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--negro);
+}
+
+.form-grilla { display: grid; gap: 1.25rem; }
+@media (min-width: 40rem) { .form-grilla { grid-template-columns: 1fr 1fr; } }
+
+/* ───────── Lista de productos ───────── */
+.lista-carrito { list-style: none; margin: 0; padding: 0; }
+.item-carrito {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--borde);
+}
+.item-carrito__foto img { width: 5rem; height: 5rem; object-fit: cover; background: var(--fondo-suave); }
+.item-carrito__nombre { font-weight: 700; text-decoration: none; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.9375rem; }
+.item-carrito__nombre:hover { text-decoration: underline; }
+.item-carrito__detalle { font-size: 0.875rem; color: var(--texto-suave); }
+.item-carrito__acciones { display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem; }
+.item-carrito__precio { font-weight: 700; white-space: nowrap; }
+.aviso-quitado { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9375rem; color: var(--texto-suave); }
+
+/* ───────── Opciones en tarjeta (entrega / pago) ───────── */
+.tarjetas-opcion { border: 0; margin: 0; padding: 0; min-width: 0; }
+.tarjetas-opcion__lista { display: grid; gap: 0.625rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.tarjeta-opcion { position: relative; display: block; }
+.tarjeta-opcion input { position: absolute; top: 1.125rem; left: 1rem; width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--negro); }
+.tarjeta-opcion__caja {
+  display: grid;
+  gap: 0.25rem;
+  height: 100%;
+  min-height: 3.25rem;
+  padding: 0.875rem 1rem 0.875rem 2.75rem;
+  border: 1px solid var(--borde);
+  cursor: pointer;
+  transition: border-color var(--transicion), background var(--transicion);
+}
+.tarjeta-opcion__caja span { font-size: 0.875rem; color: var(--texto-suave); }
+.tarjeta-opcion:hover .tarjeta-opcion__caja { border-color: var(--negro); }
+.tarjeta-opcion input:checked + .tarjeta-opcion__caja { border-color: var(--negro); box-shadow: inset 0 0 0 1px var(--negro); background: var(--fondo-suave); }
+.tarjeta-opcion input:focus-visible + .tarjeta-opcion__caja { outline: 3px solid var(--negro); outline-offset: 2px; }
+
+/* ───────── Resumen y totales ───────── */
+.resumen {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--fondo-suave);
+}
+@media (min-width: 56rem) { .resumen { position: sticky; top: calc(var(--alto-header) + 1.5rem); } }
+.resumen__cantidad { color: var(--texto-suave); font-size: 0.9375rem; }
+.resumen__nota { font-size: 0.8125rem; color: var(--texto-suave); text-align: center; }
+
+.totales { display: grid; gap: 0.5rem; margin: 0; }
+.totales div { display: flex; justify-content: space-between; gap: 1rem; }
+.totales dt { color: var(--texto-suave); }
+.totales dd { margin: 0; font-weight: 600; text-align: right; }
+.totales__total { padding-top: 0.75rem; margin-top: 0.25rem; border-top: 1px solid #d4d4d8; }
+.totales__total dt { color: var(--texto); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.875rem; }
+.totales__total dd { font-size: 1.375rem; font-weight: 800; }
+.totales small, .barra-total small { font-size: 0.8125rem; font-weight: 500; color: var(--texto-suave); }
+
+/* Celu: resumen como barra fija abajo */
+.barra-total { display: none; }
+@media (max-width: 55.99rem) {
+  .resumen { display: none; }
+  .barra-total {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem var(--margen) max(0.75rem, env(safe-area-inset-bottom));
+    background: var(--fondo);
+    border-top: 1px solid var(--borde);
+    box-shadow: 0 -0.5rem 1.5rem rgb(0 0 0 / 0.06);
+  }
+  .barra-total__etiqueta { display: block; font-size: 0.8125rem; color: var(--texto-suave); }
+  .barra-total__monto { font-size: 1.25rem; }
+  .checkout { padding-bottom: 7rem; }
+  body:has(.barra-total) .wa-flotante { bottom: 5.5rem; }
+}
+
+/* ───────── Ventana de confirmación ───────── */
+.confirmar {
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.3);
+}
+.confirmar:not([open]) { display: none; }
+.confirmar::backdrop { background: rgb(0 0 0 / 0.6); }
+.confirmar__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1rem 1rem 1.5rem;
+  border-bottom: 1px solid var(--borde);
+}
+.confirmar__cabecera h2 { font-size: 1.25rem; }
+.confirmar__cuerpo { display: grid; gap: 1.25rem; padding: 1.25rem 1.5rem; overflow-y: auto; }
+.confirmar__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.confirmar__items li { display: flex; justify-content: space-between; gap: 1rem; }
+.confirmar__items small { display: block; color: var(--texto-suave); font-size: 0.8125rem; }
+.confirmar__datos { display: grid; gap: 0.5rem; margin: 0; padding: 1rem; background: var(--fondo-suave); font-size: 0.9375rem; }
+.confirmar__datos div { display: grid; grid-template-columns: 6rem 1fr; gap: 0.5rem; }
+.confirmar__datos dt { color: var(--texto-suave); }
+.confirmar__datos dd { margin: 0; overflow-wrap: anywhere; }
+.confirmar__acciones { display: grid; gap: 0.625rem; padding: 1rem 1.5rem 1.5rem; border-top: 1px solid var(--borde); }

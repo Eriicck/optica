@@ -1,0 +1,63 @@
+---
+import { negocio } from '../data/negocio.js';
+import { precio } from '../lib/formato.js';
+import Icono from './Icono.astro';
+
+const { retiro, domicilio } = negocio.envios;
+const costo = (c) => (c === 0 ? 'Gratis' : c == null ? 'A coordinar' : precio(c));
+
+const tarjetas = [
+  { icono: 'tienda', titulo: retiro.titulo, detalle: retiro.detalle, dato: costo(retiro.costo) },
+  { icono: 'camion', titulo: domicilio.titulo, detalle: domicilio.detalle, dato: costo(domicilio.costo) },
+  { icono: 'escudo', titulo: 'Formas de pago', detalle: negocio.formasDePago.join(' · '), dato: `${negocio.formasDePago.length} opciones` },
+];
+---
+<section id="envios" class="seccion" aria-labelledby="envios-titulo">
+  <div class="contenedor">
+    <div class="encabezado-seccion" data-reveal>
+      <span class="etiqueta">Envíos y pagos</span>
+      <h2 id="envios-titulo">Comprar es simple</h2>
+      <p>Armá tu pedido en la web y te lo confirmamos por WhatsApp. Sin registrarte y sin vueltas.</p>
+    </div>
+    <ul class="envios">
+      {tarjetas.map((t) => (
+        <li class="envios__item" data-reveal>
+          <span class="envios__icono"><Icono nombre={t.icono} /></span>
+          <h3>{t.titulo}</h3>
+          <p>{t.detalle}</p>
+          <strong class="envios__dato">{t.dato}</strong>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .envios {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .envios__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+  }
+  .envios__icono {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0.75rem;
+    background: var(--fondo-suave);
+  }
+  .envios__item p { color: var(--texto-suave); }
+  .envios__dato { margin-top: auto; padding-top: 0.5rem; font-size: 1.125rem; }
+</style>

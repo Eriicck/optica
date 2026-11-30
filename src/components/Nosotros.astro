@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import { negocio } from '../data/negocio.js';
+import foto from '../assets/fotos/nosotros.jpg';
+
+const puntos = [
+  { titulo: 'Asesoramiento personalizado', texto: 'Te ayudamos a elegir el armazón que mejor va con tu cara y tu estilo.' },
+  { titulo: 'Para cada momento', texto: 'Modelos de sol, de receta, de moda y deportivos en un solo lugar.' },
+  { titulo: 'Atención directa', texto: 'Consultas y pedidos por WhatsApp, con respuesta de una persona real.' },
+];
+---
+<section id="nosotros" class="seccion seccion--suave" aria-labelledby="nosotros-titulo">
+  <div class="contenedor nosotros">
+    <div class="nosotros__foto" data-reveal>
+      <Image src={foto} alt="Anteojos de marco carey apoyados sobre un libro" widths={[480, 720, 960]} sizes="(min-width: 48rem) 34rem, 92vw" />
+    </div>
+    <div data-reveal>
+      <span class="etiqueta">Nosotros</span>
+      <h2 id="nosotros-titulo">Una óptica de barrio con mirada moderna</h2>
+      <p class="nosotros__texto">
+        En {negocio.nombre} combinamos el oficio de la óptica tradicional con diseño actual. Elegimos cada modelo por cómo
+        se ve y por cómo se siente puesto, para que encuentres anteojos que uses todos los días.
+      </p>
+      <ul class="nosotros__puntos">
+        {puntos.map((p) => (
+          <li><strong>{p.titulo}</strong><span>{p.texto}</span></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .nosotros {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  @media (min-width: 48rem) {
+    .nosotros { grid-template-columns: 1fr 1fr; }
+  }
+  .nosotros__foto :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radio);
+  }
+  .nosotros__texto { margin-top: 1rem; color: var(--texto-suave); font-size: 1.0625rem; }
+  .nosotros__puntos { list-style: none; padding: 0; margin: 1.75rem 0 0; display: grid; gap: 1.25rem; }
+  .nosotros__puntos li { display: grid; gap: 0.25rem; padding-left: 1rem; border-left: 3px solid var(--negro); }
+  .nosotros__puntos span { color: var(--texto-suave); }
+</style>

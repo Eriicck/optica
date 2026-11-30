@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Legal from '../components/Legal.astro';
+import { negocio } from '../data/negocio.js';
+---
+<Base titulo="Política de privacidad" descripcion={`Cómo cuida ${negocio.nombre} tus datos personales.`}>
+  <Legal titulo="Política de privacidad" actualizado="noviembre de 2026">
+    <p>En {negocio.nombre} cuidamos tus datos personales según la Ley 25.326 de Protección de Datos Personales.</p>
+
+    <h2>Qué datos usamos</h2>
+    <p>Solo los que escribís al hacer un pedido: nombre, teléfono y, si pedís envío, la dirección. Esos datos viajan en el mensaje de WhatsApp que vos mismo enviás.</p>
+
+    <h2>Para qué los usamos</h2>
+    <ul>
+      <li>Confirmar y entregar tu pedido.</li>
+      <li>Responder tus consultas.</li>
+    </ul>
+    <p>No los vendemos ni los compartimos con terceros, salvo con el servicio de envío cuando pedís entrega a domicilio.</p>
+
+    <h2>Qué se guarda en tu dispositivo</h2>
+    <p>La web guarda tu carrito y los datos del formulario en tu propio navegador, para que no los pierdas si cerrás la página. No se envían a ningún servidor. Podés borrarlos limpiando los datos del sitio en tu navegador.</p>
+
+    <h2>Tus derechos</h2>
+    <p>Podés pedir ver, corregir o borrar tus datos escribiéndonos a {negocio.email} o por WhatsApp al {negocio.whatsappVisible}. La Agencia de Acceso a la Información Pública es el órgano de control de la Ley 25.326 y atiende denuncias y reclamos.</p>
+  </Legal>
+</Base>

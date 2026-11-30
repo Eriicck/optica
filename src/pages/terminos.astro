@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Legal from '../components/Legal.astro';
+import { negocio } from '../data/negocio.js';
+const d = negocio.direccion;
+---
+<Base titulo="Términos y condiciones" descripcion={`Condiciones de compra en ${negocio.nombre}.`}>
+  <Legal titulo="Términos y condiciones" actualizado="noviembre de 2026">
+    <p>Estos términos explican cómo funcionan las compras en la web de {negocio.nombre}, con domicilio en {d.calle}, {d.barrio}, {d.ciudad}. Al hacer un pedido aceptás estas condiciones.</p>
+
+    <h2>Cómo se hace un pedido</h2>
+    <p>Elegís los productos en la web y enviás el pedido por WhatsApp. El pedido queda confirmado recién cuando te respondemos confirmando stock, precio final, forma de entrega y forma de pago.</p>
+
+    <h2>Precios</h2>
+    <p>Los precios están expresados en pesos argentinos y son precios finales. Pueden cambiar sin aviso, pero respetamos el precio publicado al momento de enviar tu pedido.</p>
+
+    <h2>Formas de pago</h2>
+    <p>Aceptamos: {negocio.formasDePago.join(', ')}. Te pasamos los datos para pagar al confirmar el pedido.</p>
+
+    <h2>Envíos y retiro</h2>
+    <p>Podés retirar sin costo en el local en el horario de atención. Los envíos a domicilio se coordinan por WhatsApp y su costo y plazo se informan antes de confirmar el pedido.</p>
+
+    <h2>Lentes con receta</h2>
+    <p>Los anteojos con lentes graduados se fabrican a medida según tu receta, por eso pueden tener un plazo de entrega mayor. Te lo informamos al confirmar.</p>
+
+    <h2>Cambios, devoluciones y garantía</h2>
+    <p>Tenés 10 días corridos desde que recibís el producto para arrepentirte de la compra, sin dar explicaciones, usando el <a href="/arrepentimiento">botón de arrepentimiento</a>. El producto debe estar sin uso y en su estuche original. Los productos tienen la garantía legal que establece la Ley 24.240 de Defensa del Consumidor.</p>
+
+    <h2>Contacto</h2>
+    <p>WhatsApp {negocio.whatsappVisible} · {negocio.email}</p>
+  </Legal>
+</Base>

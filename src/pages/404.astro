@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Página no encontrada" descripcion="La página que buscás no existe." noIndexar>
+  <section class="contenedor no-encontrada">
+    <p class="no-encontrada__codigo" aria-hidden="true">404</p>
+    <h1>No encontramos esta página</h1>
+    <p>Puede que el link esté mal escrito o que el producto ya no esté disponible.</p>
+    <div class="no-encontrada__botones">
+      <a href="/" class="boton boton--primario">Volver al inicio</a>
+      <a href="/#catalogo" class="boton boton--borde">Ver catálogo</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .no-encontrada {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1rem;
+    min-height: calc(70svh - var(--alto-header));
+    padding-block: var(--seccion);
+    text-align: center;
+  }
+  .no-encontrada__codigo { font-size: clamp(4rem, 2rem + 10vw, 8rem); font-weight: 800; line-height: 1; letter-spacing: -0.05em; color: var(--borde); }
+  .no-encontrada h1 { font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem); }
+  .no-encontrada p { color: var(--texto-suave); max-width: 28rem; }
+  .no-encontrada__botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1rem; }
+</style>

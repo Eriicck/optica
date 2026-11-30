@@ -1,0 +1,95 @@
+/* ───────── Filtros y buscador ───────── */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-bottom: 2rem;
+}
+.filtros__chips {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+  padding: 0.25rem;
+  margin: -0.25rem;
+}
+.filtros__chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 1px solid var(--borde);
+  border-radius: 0;
+  background: var(--fondo);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background var(--transicion), color var(--transicion), border-color var(--transicion);
+}
+.chip:hover { border-color: var(--negro); }
+.chip[aria-pressed='true'] { background: var(--negro); border-color: var(--negro); color: var(--blanco); }
+
+.filtros__campos { display: flex; gap: 0.75rem; flex: 1 1 22rem; max-width: 30rem; }
+.filtros__campos .campo:first-child { flex: 1; }
+
+/* ───────── Grilla y tarjetas ───────── */
+.grilla-productos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid transparent;
+  overflow: hidden;
+  background: var(--fondo);
+  text-decoration: none;
+  transition: box-shadow var(--transicion), border-color var(--transicion), transform var(--transicion);
+}
+.tarjeta:hover { border-color: var(--negro); }
+.tarjeta__foto { position: relative; aspect-ratio: 5 / 4; background: var(--fondo-suave); overflow: hidden; }
+.tarjeta__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+.tarjeta:hover .tarjeta__foto img { transform: scale(1.04); }
+.tarjeta__categoria {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.25rem 0.625rem;
+  background: rgb(255 255 255 / 0.92);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.tarjeta__info { display: flex; flex-direction: column; flex: 1; padding: 0.875rem 0.25rem 0.5rem; }
+.tarjeta__nombre { font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.tarjeta__colores { color: var(--texto-suave); font-size: 0.9375rem; margin-top: 0.25rem; }
+.tarjeta__pie { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; padding-top: 1rem; }
+.tarjeta__precio { font-size: 1.0625rem; font-weight: 700; }
+.tarjeta__ver { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--texto-suave); }
+.tarjeta:hover .tarjeta__ver { color: var(--negro); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta, .tarjeta__foto img { transition: none; }
+  .tarjeta:hover, .tarjeta:hover .tarjeta__foto img { transform: none; }
+}
+
+/* Celu: dos columnas para ver más modelos de un vistazo */
+@media (max-width: 39.99rem) {
+  .grilla-productos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .tarjeta__nombre { font-size: 0.8125rem; }
+  .tarjeta__colores { font-size: 0.875rem; }
+  .tarjeta__precio { font-size: 1.0625rem; }
+  .tarjeta__ver { display: none; }
+  .tarjeta__categoria { top: 0.5rem; left: 0.5rem; }
+}

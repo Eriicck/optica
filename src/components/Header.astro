@@ -1,0 +1,146 @@
+---
+import { negocio } from '../data/negocio.js';
+import Icono from './Icono.astro';
+
+const enlaces = [
+  { texto: 'Catálogo', href: '/#catalogo' },
+  { texto: 'Nosotros', href: '/#nosotros' },
+  { texto: 'Envíos y pagos', href: '/#envios' },
+  { texto: 'Contacto', href: '/#contacto' },
+];
+---
+<header class="header">
+  <div class="contenedor header__fila">
+    <a href="/" class="logo" aria-label={`${negocio.nombre}, ir al inicio`}>
+      <span class="logo__marca" aria-hidden="true">O</span>
+      <span class="logo__texto">{negocio.nombre}</span>
+    </a>
+
+    <nav class="nav" aria-label="Principal">
+      <ul id="menu-principal" class="nav__lista">
+        {enlaces.map((e) => (
+          <li><a href={e.href} class="nav__link">{e.texto}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header__acciones">
+      <slot name="carrito" />
+      <button
+        class="boton-icono header__menu"
+        type="button"
+        aria-controls="menu-principal"
+        aria-expanded="false"
+        aria-label="Abrir menú"
+      >
+        <Icono nombre="menu" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgb(255 255 255 / 0.92);
+    backdrop-filter: saturate(1.5) blur(0.75rem);
+    border-bottom: 1px solid var(--borde);
+  }
+  .header__fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: calc(var(--alto-header) - 1px); /* -1px del borde inferior */
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  .logo__marca {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    background: var(--negro);
+    color: var(--blanco);
+    font-weight: 800;
+    font-size: 1.125rem;
+  }
+  .logo__texto { font-weight: 800; letter-spacing: 0.18em; font-size: 1.0625rem; }
+
+  .nav__lista {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: clamp(0.5rem, 1.1vw, 0.875rem);
+    white-space: nowrap;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+    text-decoration: none;
+    transition: color var(--transicion), background var(--transicion);
+  }
+  .nav__link:hover { color: var(--negro); }
+
+  .header__acciones { display: flex; align-items: center; gap: 0.25rem; }
+  .header__menu { display: none; }
+
+  @media (max-width: 47.99rem) {
+    .header__menu { display: inline-flex; }
+    .nav__lista {
+      display: none;
+      position: absolute;
+      inset: var(--alto-header) 0 auto 0;
+      flex-direction: column;
+      gap: 0;
+      padding: 0.5rem var(--margen) 1rem;
+      background: var(--fondo);
+      border-bottom: 1px solid var(--borde);
+      box-shadow: var(--sombra);
+    }
+    .nav__lista.abierto { display: flex; }
+    .nav__link {
+      width: 100%;
+      min-height: 3rem;
+      font-size: 0.875rem;
+      color: var(--texto);
+    }
+  }
+</style>
+
+<script>
+  const boton = document.querySelector<HTMLButtonElement>('.header__menu');
+  const lista = document.getElementById('menu-principal');
+  if (boton && lista) {
+    const cerrar = () => {
+      lista.classList.remove('abierto');
+      boton.setAttribute('aria-expanded', 'false');
+      boton.setAttribute('aria-label', 'Abrir menú');
+    };
+    boton.addEventListener('click', () => {
+      const abrir = !lista.classList.contains('abierto');
+      lista.classList.toggle('abierto', abrir);
+      boton.setAttribute('aria-expanded', String(abrir));
+      boton.setAttribute('aria-label', abrir ? 'Cerrar menú' : 'Abrir menú');
+    });
+    lista.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) cerrar();
+    });
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && cerrar());
+  }
+</script>

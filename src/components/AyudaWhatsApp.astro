@@ -1,0 +1,35 @@
+---
+import { linkWhatsApp } from '../lib/whatsapp.js';
+import Icono from './Icono.astro';
+---
+<section class="ayuda" aria-labelledby="ayuda-titulo">
+  <div class="contenedor ayuda__caja" data-reveal>
+    <div>
+      <h2 id="ayuda-titulo">¿No sabés cuál elegir?</h2>
+      <p>Mandanos una foto o contanos qué buscás y te recomendamos los modelos que mejor te quedan.</p>
+    </div>
+    <a class="boton boton--claro" href={linkWhatsApp('Hola! Necesito ayuda para elegir anteojos.')} target="_blank" rel="noopener">
+      <Icono nombre="whatsapp" /> Pedir recomendación
+    </a>
+  </div>
+</section>
+
+<style>
+  .ayuda { padding-bottom: var(--seccion); }
+  .ayuda__caja {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: clamp(2rem, 5vw, 3rem);
+    padding-inline: clamp(1.5rem, 5vw, 3rem);
+    border-radius: calc(var(--radio) * 1.5);
+    background: var(--negro);
+    color: var(--blanco);
+  }
+  .ayuda__caja h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); }
+  .ayuda__caja p { margin-top: 0.5rem; color: #d4d4d8; max-width: 32rem; }
+  @media (max-width: 47.99rem) { .ayuda__caja .boton { width: 100%; } }
+  .ayuda__caja :focus-visible { outline-color: var(--blanco); }
+</style>
