@@ -5,6 +5,9 @@ import Icono from './Icono.astro';
 
 const redes = Object.entries(negocio.redes).filter(([, url]) => url);
 const anio = new Date().getFullYear();
+const soloNumeros = (t) => t.replace(/\D/g, '');
+// El teléfono se muestra solo si es distinto del WhatsApp (así no se repite el mismo número)
+const mostrarTelefono = negocio.telefono && soloNumeros(negocio.telefono) !== soloNumeros(negocio.whatsapp);
 const legales = [
   { texto: 'Botón de arrepentimiento', href: '/arrepentimiento' },
   { texto: 'Términos y condiciones', href: '/terminos' },
@@ -14,10 +17,10 @@ const legales = [
 ---
 <footer class="footer" id="contacto">
   <div class="contenedor footer__grilla">
-    <div>
+    <div class="footer__marca-bloque">
       <p class="footer__marca">{negocio.nombre}</p>
       <p class="footer__texto">{negocio.descripcion}</p>
-      <a class="boton boton--claro footer__wa" href={linkWhatsApp('Hola! Quería hacer una consulta.')} target="_blank" rel="noopener">
+      <a class="boton boton--claro" href={linkWhatsApp('Hola! Quería hacer una consulta.')} target="_blank" rel="noopener">
         <Icono nombre="whatsapp" /> Escribinos
       </a>
       {redes.length > 0 && (
@@ -29,33 +32,35 @@ const legales = [
       )}
     </div>
 
-    <div>
+    <div class="footer__contacto">
       <h2 class="footer__titulo">Contacto</h2>
-      <ul class="footer__lista">
+      <ul class="footer__lista footer__lista--iconos">
         <li>
           <Icono nombre="ubicacion" />
           <a href={negocio.direccion.mapa} target="_blank" rel="noopener">
-            {negocio.direccion.calle}, {negocio.direccion.barrio}<br />{negocio.direccion.ciudad}
+            {negocio.direccion.calle}, {negocio.direccion.barrio}, {negocio.direccion.ciudad}
           </a>
         </li>
         <li><Icono nombre="whatsapp" /><a href={linkWhatsApp()} target="_blank" rel="noopener">{negocio.whatsappVisible}</a></li>
-        <li><Icono nombre="telefono" /><a href={`tel:${negocio.telefono.replace(/[^+\d]/g, '')}`}>{negocio.telefono}</a></li>
+        {mostrarTelefono && (
+          <li><Icono nombre="telefono" /><a href={`tel:${negocio.telefono.replace(/[^+\d]/g, '')}`}>{negocio.telefono}</a></li>
+        )}
         <li><Icono nombre="mail" /><a href={`mailto:${negocio.email}`}>{negocio.email}</a></li>
       </ul>
     </div>
 
-    <div>
+    <div class="footer__horarios">
       <h2 class="footer__titulo">Horarios</h2>
-      <ul class="footer__lista">
+      <dl class="footer__dias">
         {negocio.horarios.map((h) => (
-          <li><Icono nombre="reloj" /><span><strong>{h.dias}</strong><br />{h.horas}</span></li>
+          <div><dt>{h.dias}</dt><dd>{h.horas}</dd></div>
         ))}
-      </ul>
+      </dl>
     </div>
 
-    <div>
+    <div class="footer__legal">
       <h2 class="footer__titulo">Legal</h2>
-      <ul class="footer__lista footer__lista--simple">
+      <ul class="footer__lista">
         {legales.map((l) => (
           <li><a href={l.href} {...(l.externo ? { target: '_blank', rel: 'noopener' } : {})}>{l.texto}</a></li>
         ))}
@@ -69,40 +74,99 @@ const legales = [
 </footer>
 
 <style>
+  /*
+    Escala: espacios en rem con clamp(), según el ancho (vw) y el alto visible (svh).
+    Celu: marca y contacto a lo ancho; horarios y legal lado a lado.
+    Tablet: 2 columnas. PC: 4 columnas.
+  */
   .footer {
+    padding-top: clamp(2.5rem, min(6vw, 8svh), 4.5rem);
     background: var(--negro);
     color: #d4d4d8;
-    padding-top: clamp(3rem, 6vw, 4.5rem);
     font-size: 0.9375rem;
   }
+  .footer :focus-visible { outline-color: var(--blanco); }
+
   .footer__grilla {
     display: grid;
-    gap: 2.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    padding-bottom: 3rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'marca marca'
+      'contacto contacto'
+      'horarios legal';
+    gap: clamp(2rem, 5svh, 2.75rem) clamp(1rem, 4vw, 3rem);
+    padding-bottom: clamp(2rem, 5svh, 3rem);
   }
-  .footer__marca { color: var(--blanco); font-weight: 800; letter-spacing: 0.18em; font-size: 1.25rem; margin-bottom: 0.75rem; }
-  .footer__texto { max-width: 22rem; margin-bottom: 1.25rem; }
-  .footer__titulo {
+  .footer__marca-bloque { grid-area: marca; }
+  .footer__contacto { grid-area: contacto; min-width: 0; }
+  .footer__horarios { grid-area: horarios; min-width: 0; }
+  .footer__legal { grid-area: legal; min-width: 0; }
+
+  .footer__marca {
+    margin-bottom: 0.75rem;
     color: var(--blanco);
-    font-size: 0.875rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    margin-bottom: 1rem;
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+    font-weight: 800;
+    letter-spacing: 0.18em;
   }
-  .footer__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
-  .footer__lista li { display: flex; gap: 0.75rem; align-items: flex-start; }
-  .footer__lista svg { width: 1.125rem; height: 1.125rem; margin-top: 0.2rem; flex-shrink: 0; color: #a1a1aa; }
-  .footer__lista a { text-decoration: none; padding-block: 0.25rem; }
+  .footer__texto { max-width: 24rem; margin-bottom: 1.25rem; }
+
+  .footer__titulo {
+    margin-bottom: 0.5rem;
+    color: var(--blanco);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* Enlaces de al menos 44 px de alto para tocar cómodo con el dedo */
+  .footer__lista { list-style: none; margin: 0; padding: 0; }
+  .footer__lista a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-block: 0.375rem;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
   .footer__lista a:hover { color: var(--blanco); text-decoration: underline; }
-  .footer__lista--simple a { display: inline-block; min-height: 1.75rem; }
-  .footer :focus-visible { outline-color: var(--blanco); }
+  .footer__lista--iconos li { display: flex; align-items: center; gap: 0.75rem; }
+  .footer__lista--iconos :global(svg) { width: 1.125rem; height: 1.125rem; flex-shrink: 0; color: #a1a1aa; }
+
+  .footer__dias { display: grid; gap: 0.75rem; margin: 0.375rem 0 0; }
+  .footer__dias dt { color: var(--blanco); font-weight: 600; }
+  .footer__dias dd { margin: 0; }
+
   .footer__redes { display: flex; gap: 0.5rem; list-style: none; padding: 0; margin: 1rem 0 0; }
   .footer__redes a { color: var(--blanco); background: rgb(255 255 255 / 0.08); }
+
   .footer__base {
+    padding-block: 1.25rem max(1.25rem, env(safe-area-inset-bottom));
     border-top: 1px solid #27272a;
-    padding-block: 1.5rem;
-    font-size: 0.875rem;
     color: #a1a1aa;
+    font-size: 0.8125rem;
+  }
+
+  /* Celu y tablet: el botón flotante de WhatsApp no tapa el texto del © */
+  @media (max-width: 63.99rem) {
+    .footer__base p { padding-right: 4.5rem; }
+  }
+
+  /* Tablet: dos columnas */
+  @media (min-width: 40rem) {
+    .footer__grilla {
+      grid-template-areas:
+        'marca contacto'
+        'horarios legal';
+    }
+  }
+
+  /* PC: cuatro columnas */
+  @media (min-width: 64rem) {
+    .footer__grilla {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas: 'marca contacto horarios legal';
+    }
   }
 </style>
