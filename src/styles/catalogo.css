@@ -1,3 +1,17 @@
+/*
+  Escala del catálogo: espacios en rem con clamp(), según el ancho (vw) y el alto visible (svh).
+  Columnas fijas: 2 en celu, 3 en tablet y PC (6 productos = filas completas, sin huecos).
+*/
+.catalogo-seccion { padding-block: clamp(3rem, min(8vw, 10svh), 6rem); }
+.catalogo__encabezado { max-width: 40rem; margin-bottom: clamp(1.25rem, 3.5svh, 2.25rem); }
+.catalogo__encabezado h2 { font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem); }
+.catalogo__encabezado p {
+  margin-top: clamp(0.5rem, 1.5svh, 0.875rem);
+  color: var(--texto-suave);
+  font-size: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem);
+  text-wrap: balance;
+}
+
 /* ───────── Filtros y buscador ───────── */
 .filtros {
   display: flex;
@@ -5,43 +19,45 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem 1.5rem;
-  margin-bottom: 2rem;
+  margin-bottom: clamp(1.25rem, 3.5svh, 2rem);
 }
 .filtros__chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  overflow-x: auto;
-  scrollbar-width: none;
   max-width: 100%;
-  padding: 0.25rem;
-  margin: -0.25rem;
 }
-.filtros__chips::-webkit-scrollbar { display: none; }
 .chip {
   flex-shrink: 0;
   min-height: 2.75rem;
-  padding: 0.5rem 1.125rem;
+  padding: 0.5rem clamp(0.75rem, 2vw, 1.125rem);
   border: 1px solid var(--borde);
   border-radius: 0;
   background: var(--fondo);
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: clamp(0.6875rem, 0.65rem + 0.15vw, 0.75rem);
   letter-spacing: 0.15em;
   text-transform: uppercase;
+  white-space: nowrap;
   cursor: pointer;
   transition: background var(--transicion), color var(--transicion), border-color var(--transicion);
 }
 .chip:hover { border-color: var(--negro); }
 .chip[aria-pressed='true'] { background: var(--negro); border-color: var(--negro); color: var(--blanco); }
 
-.filtros__campos { display: flex; gap: 0.75rem; flex: 1 1 22rem; max-width: 30rem; }
-.filtros__campos .campo:first-child { flex: 1; }
+.filtros__campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  flex: 1 1 22rem;
+  max-width: 30rem;
+}
 
 /* ───────── Grilla y tarjetas ───────── */
 .grilla-productos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: clamp(1rem, 2.5vw, 1.75rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2.2vw, 1.75rem);
   list-style: none;
   padding: 0;
   margin: 0;
@@ -86,10 +102,20 @@
 
 /* Celu: dos columnas para ver más modelos de un vistazo */
 @media (max-width: 39.99rem) {
-  .grilla-productos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-  .tarjeta__nombre { font-size: 0.8125rem; }
-  .tarjeta__colores { font-size: 0.875rem; }
-  .tarjeta__precio { font-size: 1.0625rem; }
+  .grilla-productos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filtros__chips { gap: 0.375rem; }
+  .chip { padding-inline: 0.5rem; letter-spacing: 0.06em; flex: 1 0 auto; }
+  .filtros__campos { grid-template-columns: 1fr 1fr; flex-basis: 100%; max-width: none; }
+  .tarjeta__info { padding-top: 0.625rem; }
+  .tarjeta__nombre { font-size: 0.8125rem; letter-spacing: 0.02em; overflow-wrap: anywhere; }
+  .tarjeta__colores { font-size: 0.8125rem; }
+  .tarjeta__pie { padding-top: 0.5rem; }
+  .tarjeta__precio { font-size: 1rem; }
   .tarjeta__ver { display: none; }
-  .tarjeta__categoria { top: 0.5rem; left: 0.5rem; }
+  .tarjeta__categoria { top: 0.5rem; left: 0.5rem; padding: 0.1875rem 0.5rem; font-size: 0.625rem; }
+}
+
+/* Tablet: tarjetas un poco más compactas en tres columnas */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .tarjeta__ver { display: none; }
 }

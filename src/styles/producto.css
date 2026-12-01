@@ -109,3 +109,8 @@
   .selector__agregar { letter-spacing: 0.08em; padding-inline: 1rem; }
   body:has(.selector__compra) .wa-flotante { bottom: 5.5rem; }
 }
+
+/* Celu: "También te puede gustar" con 2 productos para que la fila quede completa */
+@media (max-width: 39.99rem) {
+  .relacionados .grilla-productos > li:nth-child(n + 3) { display: none; }
+}

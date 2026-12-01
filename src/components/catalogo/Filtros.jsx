@@ -23,7 +23,7 @@ export default function Filtros({ categorias, categoria, onCategoria, busqueda, 
             type="search"
             value={busqueda}
             onChange={(e) => onBusqueda(e.target.value)}
-            placeholder="Ej: redondos, carey"
+            placeholder="Ej: carey"
             autoComplete="off"
           />
         </div>
