@@ -17,7 +17,7 @@
   --margen: clamp(1rem, 4vw, 2rem);
   --seccion: clamp(3.5rem, 8vw, 6rem);
   --radio: 0;
-  --alto-header: 4rem;
+  --alto-header: clamp(3.5rem, 3rem + 1.5vw, 4.5rem); /* 56 px en celu → 72 px en PC */
   --sombra: 0 0.5rem 2rem rgb(0 0 0 / 0.08);
   --transicion: 0.2s ease;
 }

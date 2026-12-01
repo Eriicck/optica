@@ -40,6 +40,10 @@ const enlaces = [
 </header>
 
 <style>
+  /*
+    Escala: el alto sale de --alto-header (global.css): 56 px en celu → 72 px en PC.
+    Logo y textos con clamp(). Menú hamburguesa hasta 56rem (896 px: celu y tablet parada).
+  */
   .header {
     position: sticky;
     top: 0;
@@ -52,55 +56,78 @@ const enlaces = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: clamp(0.75rem, 3vw, 2rem);
     height: calc(var(--alto-header) - 1px); /* -1px del borde inferior */
   }
+
+  /* ── Logo ── */
   .logo {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: clamp(0.5rem, 0.4rem + 0.4vw, 0.75rem);
     min-height: 2.75rem;
+    flex-shrink: 0;
     text-decoration: none;
   }
   .logo__marca {
     display: grid;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: clamp(2rem, 1.8rem + 0.6vw, 2.375rem);
+    aspect-ratio: 1;
     background: var(--negro);
     color: var(--blanco);
     font-weight: 800;
-    font-size: 1.125rem;
+    font-size: clamp(1rem, 0.9rem + 0.35vw, 1.1875rem);
   }
-  .logo__texto { font-weight: 800; letter-spacing: 0.18em; font-size: 1.0625rem; }
+  .logo__texto {
+    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    font-weight: 800;
+    letter-spacing: 0.18em;
+  }
 
+  /* ── Menú en PC ── */
   .nav__lista {
     display: flex;
-    gap: 0.25rem;
+    gap: clamp(0.25rem, 1vw, 1rem);
     list-style: none;
     margin: 0;
     padding: 0;
   }
   .nav__link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    padding-inline: clamp(0.5rem, 1.1vw, 0.875rem);
+    padding-inline: clamp(0.375rem, 0.8vw, 0.75rem);
     white-space: nowrap;
+    font-size: clamp(0.6875rem, 0.62rem + 0.15vw, 0.75rem);
     font-weight: 700;
-    font-size: 0.75rem;
     letter-spacing: 0.15em;
     text-transform: uppercase;
     color: var(--texto-suave);
     text-decoration: none;
-    transition: color var(--transicion), background var(--transicion);
+    transition: color var(--transicion);
+  }
+  .nav__link::after {
+    content: '';
+    position: absolute;
+    left: clamp(0.375rem, 0.8vw, 0.75rem);
+    right: clamp(0.375rem, 0.8vw, 0.75rem);
+    bottom: 0.5rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
   }
   .nav__link:hover { color: var(--negro); }
+  .nav__link:hover::after { transform: scaleX(1); }
 
-  .header__acciones { display: flex; align-items: center; gap: 0.25rem; }
+  .header__acciones { display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0; }
   .header__menu { display: none; }
 
-  @media (max-width: 47.99rem) {
+  /* ── Celu y tablet parada: menú hamburguesa ── */
+  @media (max-width: 55.99rem) {
     .header__menu { display: inline-flex; }
     .nav__lista {
       display: none;
@@ -108,18 +135,27 @@ const enlaces = [
       inset: var(--alto-header) 0 auto 0;
       flex-direction: column;
       gap: 0;
-      padding: 0.5rem var(--margen) 1rem;
+      max-height: calc(100svh - var(--alto-header));
+      overflow-y: auto;
+      padding: 0.25rem var(--margen) 1rem;
       background: var(--fondo);
       border-bottom: 1px solid var(--borde);
       box-shadow: var(--sombra);
     }
     .nav__lista.abierto { display: flex; }
+    .nav__lista li + li { border-top: 1px solid var(--borde); }
     .nav__link {
       width: 100%;
-      min-height: 3rem;
-      font-size: 0.875rem;
+      min-height: 3.25rem;
+      padding-inline: 0;
+      font-size: 0.8125rem;
       color: var(--texto);
     }
+    .nav__link::after { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav__link::after { transition: none; }
   }
 </style>
 
@@ -140,6 +176,11 @@ const enlaces = [
     });
     lista.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('a')) cerrar();
+    });
+    // Se cierra al tocar fuera del menú o con la tecla Esc
+    document.addEventListener('click', (e) => {
+      const t = e.target as Node;
+      if (lista.classList.contains('abierto') && !lista.contains(t) && !boton.contains(t)) cerrar();
     });
     document.addEventListener('keydown', (e) => e.key === 'Escape' && cerrar());
   }
