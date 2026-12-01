@@ -5,12 +5,6 @@
 .catalogo-seccion { padding-block: clamp(3rem, min(8vw, 10svh), 6rem); }
 .catalogo__encabezado { max-width: 40rem; margin-bottom: clamp(1.25rem, 3.5svh, 2.25rem); }
 .catalogo__encabezado h2 { font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem); }
-.catalogo__encabezado p {
-  margin-top: clamp(0.5rem, 1.5svh, 0.875rem);
-  color: var(--texto-suave);
-  font-size: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem);
-  text-wrap: balance;
-}
 
 /* ───────── Filtros y buscador ───────── */
 .filtros {

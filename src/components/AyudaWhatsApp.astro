@@ -3,33 +3,52 @@ import { linkWhatsApp } from '../lib/whatsapp.js';
 import Icono from './Icono.astro';
 ---
 <section class="ayuda" aria-labelledby="ayuda-titulo">
-  <div class="contenedor ayuda__caja" data-reveal>
-    <div>
+  <div class="contenedor ayuda__fila" data-reveal>
+    <div class="ayuda__texto">
+      <span class="etiqueta">Asesoramiento</span>
       <h2 id="ayuda-titulo">¿No sabés cuál elegir?</h2>
       <p>Mandanos una foto o contanos qué buscás y te recomendamos los modelos que mejor te quedan.</p>
     </div>
-    <a class="boton boton--claro" href={linkWhatsApp('Hola! Necesito ayuda para elegir anteojos.')} target="_blank" rel="noopener">
+    <a class="boton boton--primario ayuda__boton" href={linkWhatsApp('Hola! Necesito ayuda para elegir anteojos.')} target="_blank" rel="noopener">
       <Icono nombre="whatsapp" /> Pedir recomendación
     </a>
   </div>
 </section>
 
 <style>
-  .ayuda { padding-bottom: var(--seccion); }
-  .ayuda__caja {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding-block: clamp(2rem, 5vw, 3rem);
-    padding-inline: clamp(1.5rem, 5vw, 3rem);
-    border-radius: calc(var(--radio) * 1.5);
-    background: var(--negro);
-    color: var(--blanco);
+  /*
+    Escala: franja gris de borde a borde (la separa del pie negro) y contenido alineado
+    con el resto de la web. Espacios en rem con clamp(), según el ancho (vw) y el alto (svh).
+  */
+  .ayuda {
+    padding-block: clamp(2.5rem, min(7vw, 9svh), 5rem);
+    background: var(--fondo-suave);
+    border-top: 1px solid var(--borde);
   }
-  .ayuda__caja h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); }
-  .ayuda__caja p { margin-top: 0.5rem; color: #d4d4d8; max-width: 32rem; }
-  @media (max-width: 47.99rem) { .ayuda__caja .boton { width: 100%; } }
-  .ayuda__caja :focus-visible { outline-color: var(--blanco); }
+
+  .ayuda__fila {
+    display: grid;
+    gap: clamp(1.25rem, 3svh, 2rem);
+  }
+
+  .ayuda__texto h2 { font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem); text-wrap: balance; }
+  .ayuda__texto p {
+    margin-top: clamp(0.5rem, 1.5svh, 0.875rem);
+    max-width: 34rem;
+    color: var(--texto-suave);
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem);
+    text-wrap: balance;
+  }
+
+  .ayuda__boton { width: 100%; min-height: 3.25rem; }
+
+  /* Tablet y PC: texto a la izquierda, botón a la derecha */
+  @media (min-width: 48rem) {
+    .ayuda__fila {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: clamp(2rem, 5vw, 4rem);
+    }
+    .ayuda__boton { width: auto; padding-inline: clamp(1.75rem, 3vw, 2.5rem); }
+  }
 </style>
